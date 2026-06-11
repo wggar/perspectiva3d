@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Código de incrustación — Clase Perspectiva 3D</title>
+<style>
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1.5rem; color: #1a1a18; background: #fff; line-height: 1.6; }
+  h1 { font-size: 1.4rem; font-weight: 600; margin-bottom: .5rem; }
+  h2 { font-size: 1rem; font-weight: 600; margin: 1.8rem 0 .5rem; }
+  p, li { font-size: 14px; color: #5F5E5A; }
+  code { background: #F1EFE8; padding: 2px 7px; border-radius: 5px; font-size: 13px; color: #3C3489; }
+  pre { background: #F1EFE8; border-radius: 10px; padding: 1.2rem; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: .5rem 0 1rem; border: 1px solid #D3D1C7; }
+  .step { display: flex; gap: 14px; margin-bottom: 1.1rem; align-items: flex-start; }
+  .step-num { min-width: 28px; height: 28px; border-radius: 50%; background: #EEEDFE; color: #3C3489; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .step-body h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: #1a1a18; }
+  .step-body p { font-size: 13px; color: #5F5E5A; margin: 0; }
+  .note { background: #E1F5EE; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #085041; margin-top: 1.5rem; }
+  hr { border: none; border-top: 1px solid #e0dfd8; margin: 2rem 0; }
+</style>
+</head>
+<body>
+
+<h1>Código de incrustación para el aula virtual INFD</h1>
+<p>Este archivo contiene el <code>iframe</code> listo para pegar en Moodle. Reemplazá la URL según corresponda.</p>
+
+<hr>
+
+<h2>Opción A — Usando GitHub Pages (recomendado)</h2>
+<p>Reemplazá <code>TU_USUARIO</code> con tu nombre de usuario de GitHub:</p>
+
+<pre>&lt;iframe
+  src="https://TU_USUARIO.github.io/perspectiva3d/index.html"
+  width="100%"
+  height="700"
+  style="border:none; border-radius:12px;"
+  title="Clase interactiva: Perspectiva 3D en diseño gráfico"
+  allowfullscreen&gt;
+&lt;/iframe&gt;</pre>
+
+<h2>Opción B — Usando jsDelivr (CDN sobre GitHub, sin Pages)</h2>
+<pre>&lt;iframe
+  src="https://cdn.jsdelivr.net/gh/TU_USUARIO/perspectiva3d@main/index.html"
+  width="100%"
+  height="700"
+  style="border:none; border-radius:12px;"
+  title="Clase interactiva: Perspectiva 3D en diseño gráfico"
+  allowfullscreen&gt;
+&lt;/iframe&gt;</pre>
+
+<hr>
+
+<h2>Cómo agregar este iframe en Moodle (Aula INFD)</h2>
+<div class="step">
+  <div class="step-num">1</div>
+  <div class="step-body"><h3>Agregar recurso</h3><p>En tu aula, hacé clic en <strong>Activar edición</strong> y luego en <strong>Añadir una actividad o recurso → Página</strong>.</p></div>
+</div>
+<div class="step">
+  <div class="step-num">2</div>
+  <div class="step-body"><h3>Activar editor HTML</h3><p>En el campo de contenido de la página, hacé clic en el botón <strong>&lt;/&gt; Código fuente HTML</strong> del editor (ícono con corchetes angulares).</p></div>
+</div>
+<div class="step">
+  <div class="step-num">3</div>
+  <div class="step-body"><h3>Pegar el código</h3><p>Pegá el código <code>&lt;iframe&gt;</code> de la Opción A o B con la URL correcta.</p></div>
+</div>
+<div class="step">
+  <div class="step-num">4</div>
+  <div class="step-body"><h3>Guardar y verificar</h3><p>Guardá los cambios y revisá la página. El iframe debe cargar la clase interactiva completa.</p></div>
+</div>
+
+<div class="note">
+  <strong>Tip:</strong> Si el aula INFD bloquea iframes externos, pedí al administrador institucional que habilite el dominio <code>github.io</code> o <code>jsdelivr.net</code> en la configuración de contenido confiable de Moodle.
+</div>
+
+</body>
+</html>

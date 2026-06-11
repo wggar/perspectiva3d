@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perspectiva 3D — Fundamentos del Diseño Gráfico</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple-50: #EEEDFE; --purple-200: #AFA9EC; --purple-400: #7F77DD;
+    --purple-600: #534AB7; --purple-800: #3C3489;
+    --teal-50: #E1F5EE; --teal-600: #0F6E56; --teal-800: #085041;
+    --amber-50: #FAEEDA; --amber-600: #854F0B;
+    --gray-50: #F8F8FA; --gray-100: #F1EFE8; --gray-300: #D3D1C7;
+    --gray-500: #888780; --gray-700: #5F5E5A; --gray-900: #2C2C2A;
+    --text: #1a1a18; --text-muted: #5F5E5A; --border: #e0dfd8;
+    --bg: #ffffff; --bg-surface: #F8F8FA; --radius: 12px; --radius-sm: 8px;
+  }
+  body { font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+  .page { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* HERO */
+  .hero { display: flex; align-items: center; gap: 2rem; background: var(--purple-50); border-radius: var(--radius); padding: 2rem; margin-bottom: 2rem; }
+  .hero-icon { flex-shrink: 0; }
+  .hero h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 6px; color: var(--purple-800); }
+  .hero p { font-size: 14px; color: var(--text-muted); max-width: 500px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; letter-spacing: .03em; }
+  .badge-purple { background: var(--purple-200); color: var(--purple-800); }
+  .badge-teal   { background: var(--teal-50); color: var(--teal-800); }
+  .badge-amber  { background: var(--amber-50); color: var(--amber-600); }
+
+  /* NAV */
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .nav-btn { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--bg); color: var(--text-muted); transition: all .15s; }
+  .nav-btn.active { background: var(--purple-600); color: #fff; border-color: var(--purple-600); }
+  .nav-btn:hover:not(.active) { background: var(--bg-surface); }
+
+  /* PROGRESS */
+  .prog-wrap { height: 5px; background: var(--gray-100); border-radius: 999px; overflow: hidden; margin-bottom: 2rem; }
+  .prog-fill { height: 100%; background: var(--purple-600); border-radius: 999px; transition: width .4s ease; }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  /* CONCEPTS */
+  .concept { display: flex; gap: 16px; margin-bottom: 1.4rem; }
+  .concept-num { min-width: 32px; height: 32px; border-radius: 50%; background: var(--purple-50); color: var(--purple-800); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; border: 1px solid var(--purple-200); }
+  .concept-body h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .concept-body p  { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+  .sep { height: 1px; background: var(--border); margin: 1.8rem 0; }
+
+  /* LAB */
+  .ctrl-row { display: flex; align-items: center; gap: 12px; margin-bottom: .9rem; flex-wrap: wrap; }
+  .ctrl-label { font-size: 13px; color: var(--text-muted); min-width: 110px; }
+  .ctrl-val { font-size: 13px; font-weight: 600; color: var(--text); min-width: 36px; }
+  .ctrl-row select { font-size: 13px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); cursor: pointer; }
+  .ctrl-row input[type=range] { flex: 1; max-width: 280px; accent-color: var(--purple-600); }
+  #perspCanvas { display: block; border-radius: var(--radius); border: 1px solid var(--border); background: #f5f4fa; max-width: 100%; }
+  .canvas-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+  /* TIPOS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .tipo-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; cursor: pointer; transition: border-color .15s; }
+  .tipo-card:hover { border-color: var(--purple-400); }
+  .tipo-card.selected { border: 2px solid var(--purple-600); }
+  .tipo-card .icon { font-size: 22px; margin-bottom: 8px; }
+  .tipo-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .tipo-card p  { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .tipo-detail { background: var(--bg-surface); border-radius: var(--radius); padding: 1.4rem; }
+  .tipo-detail p { font-size: 14px; color: var(--text-muted); margin-top: 10px; line-height: 1.65; }
+  .tag-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+
+  /* DESAFIOS */
+  .challenge { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; margin-bottom: 1rem; }
+  .challenge h3 { font-size: 14px; font-weight: 600; margin: 10px 0 6px; }
+  .challenge p  { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* QUIZ */
+  .quiz-block { background: var(--bg-surface); border-radius: var(--radius); padding: 1.4rem; margin-bottom: 1rem; }
+  .quiz-q { font-size: 15px; font-weight: 500; margin-bottom: 1rem; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt { padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 14px; cursor: pointer; background: var(--bg); color: var(--text); text-align: left; transition: border-color .12s; }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--purple-600); color: var(--purple-800); }
+  .quiz-opt.correct { background: var(--teal-50); border-color: var(--teal-600); color: var(--teal-800); }
+  .quiz-opt.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+  .feedback { font-size: 13px; margin-top: 10px; padding: 8px 14px; border-radius: var(--radius-sm); display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--teal-50); color: var(--teal-800); }
+  .feedback.no { background: #FCEBEB; color: #501313; }
+  .quiz-result { background: var(--bg-surface); border-radius: var(--radius); padding: 1.5rem; margin-top: 1rem; display: none; }
+  .quiz-result h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .quiz-result p { font-size: 14px; color: var(--text-muted); }
+
+  /* BUTTONS */
+  .btn { display: inline-block; padding: 10px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-primary { background: var(--purple-600); color: #fff; }
+  .btn-primary:hover { background: var(--purple-800); }
+
+  @media (max-width: 600px) {
+    .hero { flex-direction: column; }
+    .hero-icon { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-icon">
+      <svg width="100" height="100" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="110" height="110" rx="16" fill="#EEEDFE"/>
+        <line x1="55" y1="20" x2="20" y2="85" stroke="#AFA9EC" stroke-width="1.2"/>
+        <line x1="55" y1="20" x2="90" y2="85" stroke="#AFA9EC" stroke-width="1.2"/>
+        <line x1="55" y1="20" x2="55" y2="85" stroke="#AFA9EC" stroke-width="1.2"/>
+        <line x1="55" y1="20" x2="12" y2="60" stroke="#AFA9EC" stroke-width="1.2"/>
+        <line x1="55" y1="20" x2="98" y2="60" stroke="#AFA9EC" stroke-width="1.2"/>
+        <rect x="28" y="38" width="30" height="22" fill="#534AB7" opacity="0.85" rx="2"/>
+        <rect x="52" y="32" width="26" height="18" fill="#7F77DD" opacity="0.85" rx="2"/>
+        <rect x="28" y="60" width="30" height="14" fill="#3C3489" opacity="0.85" rx="2"/>
+        <rect x="52" y="50" width="26" height="24" fill="#AFA9EC" opacity="0.9" rx="2"/>
+        <circle cx="55" cy="20" r="4" fill="#534AB7"/>
+      </svg>
+    </div>
+    <div>
+      <span class="badge badge-purple">Nivel superior · Informática · INFD</span>
+      <h1>Perspectiva 3D en diseño gráfico</h1>
+      <p>Clase interactiva: manipulá puntos de fuga, explorá tipos de perspectiva y aplicá lo aprendido en desafíos reales del área informática.</p>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('intro')">Fundamentos</button>
+    <button class="nav-btn" onclick="showSection('lab')">Laboratorio 3D</button>
+    <button class="nav-btn" onclick="showSection('tipos')">Tipos de perspectiva</button>
+    <button class="nav-btn" onclick="showSection('desafios')">Desafíos</button>
+    <button class="nav-btn" onclick="showSection('quiz')">Autoevaluación</button>
+  </nav>
+
+  <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:20%"></div></div>
+
+  <!-- FUNDAMENTOS -->
+  <div id="intro" class="section visible">
+    <div class="concept">
+      <div class="concept-num">1</div>
+      <div class="concept-body">
+        <h3>¿Por qué perspectiva 3D en informática?</h3>
+        <p>Interfaces UI/UX, videojuegos, simulaciones y visualizaciones de datos usan perspectiva constantemente. Dominar su lógica visual te da ventaja al diseñar y comunicar sistemas complejos.</p>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-num">2</div>
+      <div class="concept-body">
+        <h3>Línea de horizonte (HL)</h3>
+        <p>Es la altura visual del observador. Todo lo que está por encima se muestra desde abajo; todo lo que está por debajo, desde arriba. Su posición cambia completamente la sensación de la escena.</p>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-num">3</div>
+      <div class="concept-body">
+        <h3>Punto de fuga (VP)</h3>
+        <p>Las líneas paralelas del mundo real convergen hacia un punto en la línea de horizonte. Ese punto es el VP. Su cantidad define el tipo de perspectiva: 1, 2 o 3 puntos de fuga.</p>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-num">4</div>
+      <div class="concept-body">
+        <h3>Foreshortening (escorzo)</h3>
+        <p>Los objetos se acortan visualmente a medida que se alejan o giran respecto al observador. Es el principio que hace que un cilindro se vea como una elipse desde cierto ángulo.</p>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <button class="btn btn-primary" onclick="showSection('lab')">Ir al laboratorio →</button>
+  </div>
+
+  <!-- LABORATORIO -->
+  <div id="lab" class="section">
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:1.2rem">Mové los controles para explorar cómo cambia la perspectiva en tiempo real.</p>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Tipo de perspectiva</span>
+      <select id="vpType" onchange="drawScene()">
+        <option value="1">1 punto de fuga</option>
+        <option value="2">2 puntos de fuga</option>
+        <option value="3">3 puntos de fuga</option>
+      </select>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Horizonte</span>
+      <input type="range" min="20" max="80" value="45" id="hlY" oninput="drawScene()">
+      <span class="ctrl-val" id="hlYVal">45%</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Profundidad</span>
+      <input type="range" min="10" max="90" value="55" id="depth" oninput="drawScene()">
+      <span class="ctrl-val" id="depthVal">55</span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">Escala del objeto</span>
+      <input type="range" min="20" max="80" value="45" id="objSize" oninput="drawScene()">
+      <span class="ctrl-val" id="objSizeVal">45</span>
+    </div>
+    <canvas id="perspCanvas" width="780" height="340"></canvas>
+    <p class="canvas-note">● Punto rojo = punto de fuga principal &nbsp;|&nbsp; Línea azul punteada = línea de horizonte</p>
+  </div>
+
+  <!-- TIPOS -->
+  <div id="tipos" class="section">
+    <div class="card-grid">
+      <div class="tipo-card selected" onclick="selectTipo(this,'tipo1')">
+        <div class="icon">◻</div>
+        <h3>1 punto de fuga</h3>
+        <p>Frontal y simétrico. Ideal para corredores, túneles e interiores.</p>
+      </div>
+      <div class="tipo-card" onclick="selectTipo(this,'tipo2')">
+        <div class="icon">⬡</div>
+        <h3>2 puntos de fuga</h3>
+        <p>Angular y dinámico. Muestra dos caras del objeto. Muy usado en arquitectura.</p>
+      </div>
+      <div class="tipo-card" onclick="selectTipo(this,'tipo3')">
+        <div class="icon">△</div>
+        <h3>3 puntos de fuga</h3>
+        <p>Vista de pájaro o de gusano. Extremo dramatismo y profundidad.</p>
+      </div>
+    </div>
+    <div class="tipo-detail" id="tipoDetail">
+      <span class="badge badge-teal">1 punto de fuga · vista frontal</span>
+      <p>Toda la sensación de profundidad parte de un único punto. Las líneas horizontales y verticales permanecen paralelas; solo las de profundidad convergen. Aplicaciones: splash screens, layouts de portfolio, perspectiva isométrica derivada.</p>
+      <div class="tag-row">
+        <span class="tag">UI/UX</span><span class="tag">Ilustración editorial</span><span class="tag">Portadas</span><span class="tag">Motion graphics</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESAFÍOS -->
+  <div id="desafios" class="section">
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:1.5rem">Tres desafíos prácticos vinculados a contextos reales del área informática.</p>
+    <div class="challenge">
+      <span class="badge badge-purple">Desafío 1 · Diseño de interfaz</span>
+      <h3>Dibujá una pantalla de login con perspectiva de 2 puntos de fuga</h3>
+      <p>El dispositivo debe mostrar claramente dos caras. Identificá y marcá los dos VPs, la línea de horizonte y al menos 6 líneas convergentes.</p>
+      <div class="tag-row"><span class="tag">Papel + lápiz</span><span class="tag">15 min</span><span class="tag">2 VPs</span></div>
+    </div>
+    <div class="challenge">
+      <span class="badge badge-teal">Desafío 2 · Arquitectura de software</span>
+      <h3>Representá una arquitectura de 3 capas (cliente-servidor-BD) en perspectiva isométrica</h3>
+      <p>Usá cajas en perspectiva para cada capa. La isométrica conserva la ilusión 3D sin VPs reales. Muy usada en infografías técnicas y diagramas de sistemas.</p>
+      <div class="tag-row"><span class="tag">Figma / papel</span><span class="tag">20 min</span><span class="tag">Isométrica</span></div>
+    </div>
+    <div class="challenge">
+      <span class="badge badge-amber">Desafío 3 · Portada de proyecto</span>
+      <h3>Creá una portada de proyecto final con vista de pájaro (3 puntos de fuga)</h3>
+      <p>Mostrá un "mapa" isométrico de tu sistema o aplicación. Representá módulos como edificios, flujos como calles. Transmití jerarquía visual mediante tamaño y posición.</p>
+      <div class="tag-row"><span class="tag">Digital</span><span class="tag">30 min</span><span class="tag">3 VPs</span></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="section">
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:1.5rem">5 preguntas para verificar tu comprensión.</p>
+
+    <div class="quiz-block" id="q1">
+      <p class="quiz-q">1. Si ves un edificio desde abajo hacia arriba con fuerte escorzo vertical, ¿qué tipo de perspectiva es?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer('q1',this,false)">1 punto de fuga</button>
+        <button class="quiz-opt" onclick="answer('q1',this,false)">2 puntos de fuga</button>
+        <button class="quiz-opt" onclick="answer('q1',this,true)">3 puntos de fuga</button>
+        <button class="quiz-opt" onclick="answer('q1',this,false)">Perspectiva isométrica</button>
+      </div>
+      <div class="feedback" id="fb-q1"></div>
+    </div>
+    <div class="quiz-block" id="q2">
+      <p class="quiz-q">2. ¿Cuál es la diferencia clave entre perspectiva cónica e isométrica?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer('q2',this,false)">La isométrica tiene más puntos de fuga</button>
+        <button class="quiz-opt" onclick="answer('q2',this,true)">La isométrica no tiene puntos de fuga reales; las paralelas no convergen</button>
+        <button class="quiz-opt" onclick="answer('q2',this,false)">La cónica es más usada en videojuegos</button>
+        <button class="quiz-opt" onclick="answer('q2',this,false)">No hay diferencia visual entre ambas</button>
+      </div>
+      <div class="feedback" id="fb-q2"></div>
+    </div>
+    <div class="quiz-block" id="q3">
+      <p class="quiz-q">3. Si subís la línea de horizonte en una escena, ¿qué efecto visual obtenés?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer('q3',this,false)">Los objetos parecen más cercanos</button>
+        <button class="quiz-opt" onclick="answer('q3',this,true)">Ves más la parte superior de los objetos, sensación de vista de pájaro</button>
+        <button class="quiz-opt" onclick="answer('q3',this,false)">Los objetos se distorsionan horizontalmente</button>
+        <button class="quiz-opt" onclick="answer('q3',this,false)">Desaparecen los puntos de fuga</button>
+      </div>
+      <div class="feedback" id="fb-q3"></div>
+    </div>
+    <div class="quiz-block" id="q4">
+      <p class="quiz-q">4. En un diagrama de arquitectura de software con perspectiva isométrica, ¿qué ventaja principal ofrece sobre una vista 2D plana?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer('q4',this,false)">Es más difícil de leer para el cliente</button>
+        <button class="quiz-opt" onclick="answer('q4',this,false)">Requiere menos elementos visuales</button>
+        <button class="quiz-opt" onclick="answer('q4',this,true)">Transmite jerarquía y capas del sistema de forma intuitiva y espacial</button>
+        <button class="quiz-opt" onclick="answer('q4',this,false)">Elimina la necesidad de leyendas</button>
+      </div>
+      <div class="feedback" id="fb-q4"></div>
+    </div>
+    <div class="quiz-block" id="q5">
+      <p class="quiz-q">5. ¿Dónde convergen siempre los puntos de fuga en una perspectiva cónica?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="answer('q5',this,false)">En el centro geométrico del dibujo</button>
+        <button class="quiz-opt" onclick="answer('q5',this,true)">Sobre la línea de horizonte</button>
+        <button class="quiz-opt" onclick="answer('q5',this,false)">En los bordes del lienzo</button>
+        <button class="quiz-opt" onclick="answer('q5',this,false)">En la base de los objetos</button>
+      </div>
+      <div class="feedback" id="fb-q5"></div>
+    </div>
+
+    <div class="quiz-result" id="quizResult">
+      <h2 id="quizScore"></h2>
+      <p id="quizMsg"></p>
+    </div>
+  </div>
+
+</div>
+<script>
+const sections = ['intro','lab','tipos','desafios','quiz'];
+const progMap = {intro:20,lab:40,tipos:60,desafios:80,quiz:100};
+const answeredQs = {};
+
+function showSection(id) {
+  sections.forEach(s => document.getElementById(s).classList.toggle('visible', s===id));
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', sections[i]===id));
+  document.getElementById('progFill').style.width = progMap[id]+'%';
+  if (id==='lab') setTimeout(drawScene, 60);
+}
+
+/* ─── CANVAS ─── */
+function drawScene() {
+  const canvas = document.getElementById('perspCanvas');
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const vpType = parseInt(document.getElementById('vpType').value);
+  const hlPct  = parseInt(document.getElementById('hlY').value);
+  const depth  = parseInt(document.getElementById('depth').value);
+  const objS   = parseInt(document.getElementById('objSize').value);
+  document.getElementById('hlYVal').textContent  = hlPct+'%';
+  document.getElementById('depthVal').textContent = depth;
+  document.getElementById('objSizeVal').textContent = objS;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f5f4fa'; ctx.fillRect(0,0,W,H);
+  const hl=(hlPct/100)*H, cx=W/2, sz=objS*1.8;
+
+  ctx.save(); ctx.strokeStyle='#4A8FE8'; ctx.lineWidth=1.5; ctx.setLineDash([8,5]);
+  ctx.beginPath(); ctx.moveTo(0,hl); ctx.lineTo(W,hl); ctx.stroke();
+  ctx.setLineDash([]); ctx.restore();
+  ctx.font='12px system-ui'; ctx.fillStyle='#4A8FE8';
+  ctx.fillText('Línea de horizonte',8,hl-6);
+
+  if (vpType===1) {
+    const vp={x:cx+(depth-55)*2,y:hl};
+    drawVP1(ctx,vp,sz,W,H,cx); drawVPDot(ctx,vp);
+  } else if (vpType===2) {
+    const vp1={x:40+(100-depth)*1.3,y:hl}, vp2={x:W-40-(100-depth)*1.3,y:hl};
+    drawVP2(ctx,vp1,vp2,sz,H,cx); drawVPDot(ctx,vp1); drawVPDot(ctx,vp2);
+  } else {
+    const vp1={x:30+(100-depth)*1.1,y:hl}, vp2={x:W-30-(100-depth)*1.1,y:hl};
+    const vp3={x:cx,y:hl>H/2?24:H-24};
+    drawVP3(ctx,vp1,vp2,vp3,sz,W,H,cx); drawVPDot(ctx,vp1); drawVPDot(ctx,vp2);
+    drawVPDot(ctx,vp3,'#27500A','#EAF3DE');
+  }
+}
+
+function pLine(ctx,x1,y1,x2,y2,col,a){
+  ctx.save(); ctx.strokeStyle=col||'#534AB7'; ctx.globalAlpha=a||0.3;
+  ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+
+function drawVP1(ctx,vp,sz,W,H,cx){
+  const cy=H*0.64, pts=[[cx-sz,cy-sz],[cx+sz,cy-sz],[cx+sz,cy+sz],[cx-sz,cy+sz]];
+  ctx.save(); ctx.strokeStyle='#534AB7'; ctx.lineWidth=2;
+  ctx.fillStyle='rgba(174,169,236,0.18)';
+  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+  pts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.closePath(); ctx.fill(); ctx.stroke();
+  pts.forEach(p=>pLine(ctx,p[0],p[1],vp.x,vp.y,'#534AB7',0.25));
+  const dx=(vp.x-cx)*0.35, dy=(vp.y-cy)*0.35;
+  const pts2=pts.map(p=>[p[0]+dx*(p[0]>cx?1:-1)*0.2+dx*0.5,p[1]+dy*0.5]);
+  ctx.beginPath(); ctx.moveTo(pts2[0][0],pts2[0][1]);
+  pts2.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.closePath();
+  ctx.fillStyle='rgba(83,74,183,0.1)'; ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+function lineX(x1,y1,x2,y2,x3,y3,x4,y4){
+  const d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+  if(Math.abs(d)<0.001)return null;
+  const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;
+  return{x:x1+t*(x2-x1),y:y1+t*(y2-y1)};
+}
+
+function drawVP2(ctx,vp1,vp2,sz,H,cx){
+  const cy=H*0.66, top=cy-sz*1.1, bot=cy+sz*0.5;
+  const pts={TL:[cx-sz*0.45,top],TR:[cx+sz*0.45,top],BL:[cx-sz*0.45,bot],BR:[cx+sz*0.45,bot]};
+  ctx.save(); ctx.strokeStyle='#534AB7'; ctx.lineWidth=2;
+  const lBot=lineX(vp1.x,vp1.y,pts.BL[0],pts.BL[1],vp2.x,vp2.y,pts.BR[0],pts.BR[1]);
+  const lTop=lineX(vp1.x,vp1.y,pts.TL[0],pts.TL[1],vp2.x,vp2.y,pts.TR[0],pts.TR[1]);
+  if(lBot&&lTop){
+    ctx.fillStyle='rgba(174,169,236,0.22)';
+    ctx.beginPath(); ctx.moveTo(pts.TL[0],pts.TL[1]); ctx.lineTo(pts.BL[0],pts.BL[1]); ctx.lineTo(lBot.x,lBot.y); ctx.lineTo(lTop.x,lTop.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(127,119,221,0.14)';
+    ctx.beginPath(); ctx.moveTo(pts.TR[0],pts.TR[1]); ctx.lineTo(pts.BR[0],pts.BR[1]); ctx.lineTo(lBot.x,lBot.y); ctx.lineTo(lTop.x,lTop.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(206,203,246,0.28)';
+    ctx.beginPath(); ctx.moveTo(pts.TL[0],pts.TL[1]); ctx.lineTo(lTop.x,lTop.y); ctx.lineTo(pts.TR[0],pts.TR[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  [pts.TL,pts.BL].forEach(p=>pLine(ctx,p[0],p[1],vp1.x,vp1.y,'#534AB7',0.2));
+  [pts.TR,pts.BR].forEach(p=>pLine(ctx,p[0],p[1],vp2.x,vp2.y,'#534AB7',0.2));
+  ctx.restore();
+}
+
+function drawVP3(ctx,vp1,vp2,vp3,sz,W,H,cx){
+  const cy=H*0.52, pts={TL:[cx-sz*0.45,cy-sz*0.6],TR:[cx+sz*0.45,cy-sz*0.6],BL:[cx-sz*0.45,cy+sz*0.55],BR:[cx+sz*0.45,cy+sz*0.55]};
+  ctx.save(); ctx.strokeStyle='#534AB7'; ctx.lineWidth=2;
+  const top=lineX(vp1.x,vp1.y,pts.TL[0],pts.TL[1],vp2.x,vp2.y,pts.TR[0],pts.TR[1]);
+  const bot=lineX(vp1.x,vp1.y,pts.BL[0],pts.BL[1],vp2.x,vp2.y,pts.BR[0],pts.BR[1]);
+  if(top&&bot){
+    ctx.fillStyle='rgba(174,169,236,0.22)';
+    ctx.beginPath(); ctx.moveTo(pts.TL[0],pts.TL[1]); ctx.lineTo(pts.BL[0],pts.BL[1]); ctx.lineTo(bot.x,bot.y); ctx.lineTo(top.x,top.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(127,119,221,0.14)';
+    ctx.beginPath(); ctx.moveTo(pts.TR[0],pts.TR[1]); ctx.lineTo(pts.BR[0],pts.BR[1]); ctx.lineTo(bot.x,bot.y); ctx.lineTo(top.x,top.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(206,203,246,0.28)';
+    ctx.beginPath(); ctx.moveTo(pts.TL[0],pts.TL[1]); ctx.lineTo(top.x,top.y); ctx.lineTo(pts.TR[0],pts.TR[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  [pts.TL,pts.BL,pts.TR,pts.BR].forEach(p=>pLine(ctx,p[0],p[1],vp3.x,vp3.y,'#1D9E75',0.22));
+  [pts.TL,pts.BL].forEach(p=>pLine(ctx,p[0],p[1],vp1.x,vp1.y,'#534AB7',0.18));
+  [pts.TR,pts.BR].forEach(p=>pLine(ctx,p[0],p[1],vp2.x,vp2.y,'#534AB7',0.18));
+  ctx.restore();
+}
+
+function drawVPDot(ctx,pt,s,f){
+  ctx.save(); ctx.beginPath(); ctx.arc(pt.x,pt.y,8,0,Math.PI*2);
+  ctx.fillStyle=f||'#FAECE7'; ctx.strokeStyle=s||'#D85A30'; ctx.lineWidth=2;
+  ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+/* ─── TIPOS ─── */
+const tipoData = {
+  tipo1:{badge:'1 punto de fuga · vista frontal',cls:'badge-teal',desc:'Toda la sensación de profundidad parte de un único punto. Las líneas horizontales y verticales permanecen paralelas; solo las de profundidad convergen. Aplicaciones en informática: splash screens, layouts de portfolio, perspectiva isométrica derivada.',tags:['UI/UX','Ilustración editorial','Portadas','Motion graphics']},
+  tipo2:{badge:'2 puntos de fuga · vista angular',cls:'badge-purple',desc:'Dos caras del objeto son visibles. Los dos VPs se ubican en los extremos del horizonte. Da dinamismo y solidez tridimensional. Amplísimamente usada en arquitectura, diseño industrial y diagramas de sistemas.',tags:['Arquitectura de sistemas','Diseño de productos','Mockups','Diagramas técnicos']},
+  tipo3:{badge:'3 puntos de fuga · vista extrema',cls:'badge-amber',desc:'El tercer VP agrega convergencia vertical. Vista de pájaro (VP abajo) o de gusano (VP arriba). Muy usada en videojuegos, cómics técnicos y visualizaciones de datos complejas.',tags:['Videojuegos','Data viz','Storytelling visual','Renders 3D']},
+};
+function selectTipo(el,id){
+  document.querySelectorAll('.tipo-card').forEach(c=>{c.classList.remove('selected');c.style.borderWidth='1px';});
+  el.classList.add('selected');
+  const d=tipoData[id], box=document.getElementById('tipoDetail');
+  box.innerHTML=`<span class="badge ${d.cls}">${d.badge}</span><p>${d.desc}</p><div class="tag-row">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+}
+
+/* ─── QUIZ ─── */
+const qFB={
+  q1:{ok:'Correcto. 3 puntos de fuga añade convergencia vertical, creando el efecto worm/bird eye.',no:'No. El escorzo vertical extremo con vista desde abajo es propio de 3 VPs.'},
+  q2:{ok:'Correcto. En isométrica, las líneas paralelas permanecen paralelas; no hay VPs reales.',no:'No. La diferencia clave es la ausencia de puntos de fuga reales en la isométrica.'},
+  q3:{ok:'Correcto. Subir el horizonte muestra más superficie superior: sensación de elevación.',no:'No. Subir la línea de horizonte muestra más la parte de arriba de los objetos.'},
+  q4:{ok:'Correcto. La perspectiva isométrica hace que el volumen del sistema sea legible visualmente.',no:'La perspectiva isométrica aporta exactamente eso: hace el sistema visualmente espacial.'},
+  q5:{ok:'Correcto. Los VPs siempre residen sobre la línea de horizonte en perspectiva cónica.',no:'No. Los puntos de fuga siempre convergen sobre la línea de horizonte, sin excepción.'},
+};
+function answer(qid,btn,correct){
+  if(answeredQs[qid]) return;
+  answeredQs[qid]=correct;
+  btn.closest('.quiz-opts').querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  btn.classList.add(correct?'correct':'wrong');
+  const fb=document.getElementById('fb-'+qid);
+  fb.textContent=(correct?'✓ ':'✗ ')+qFB[qid][correct?'ok':'no'];
+  fb.className='feedback show '+(correct?'ok':'no');
+  if(Object.keys(answeredQs).length===5) showResult();
+}
+function showResult(){
+  const score=Object.values(answeredQs).filter(Boolean).length;
+  const msgs=['Revisá los fundamentos antes de avanzar.','Buen comienzo. Repasá donde fallaste.','Sólido. Estás listo para los desafíos.','Muy bien. Podés aplicar esto en tus proyectos.','Excelente. Dominás los fundamentos de perspectiva 3D.'];
+  const r=document.getElementById('quizResult');
+  r.style.display='block';
+  document.getElementById('quizScore').textContent=score+'/5 respuestas correctas';
+  document.getElementById('quizMsg').textContent=msgs[score];
+}
+
+setTimeout(drawScene,100);
+</script>
+</body>
+</html>
